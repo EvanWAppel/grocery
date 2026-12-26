@@ -16,7 +16,7 @@ Sunday 2026-12-27.
 ## G1 · Scaffold
 - [x] T-S01 pnpm + Vite + strict TS + Vitest (jsdom) + Biome; scripts `dev build test lint typecheck check`
 - [x] T-S02 prek hooks: Biome, tsc, Vitest
-- [~] T-S03 GitHub Actions CI; required check on `main` once it has run green
+- [x] T-S03 GitHub Actions CI; required check on `main` (added 2026-12-26 after CI ran green on PR #2)
 - [x] T-S04 `project.toml` `[commands]` to pnpm, `deploy.host = "self"` with comment; Python ignores out, Node ignores in
 - [x] T-S05 Pin Node (`.node-version`, `engines`) and pnpm; ES2022 target; `assetsInlineLimit: 0`; `cssMinify: false`
 
@@ -27,6 +27,7 @@ Sunday 2026-12-27.
 - [ ] T-O04 Page scenarios: first boot (example store), each preset, slider drag (one undo per drag), each lever at min/max, checkboxes, run ×N up to 40, undo, start over, chart pointer move/down/leave, resize via the stub, reload with saved state, corrupted and partial saved state, narrow chart width; edge cases: losing plan, self-checkout 0% and >92%, three vans, queue cap, crate/fill clamps, one vs. several decision bars, all three trend headings
 - [ ] T-O05 Snapshot: `<header>`, `<main>`, `#bar` markup; every input's `.value`/`.checked`; style maps from raw strings (empty value fails); `localStorage`; numbers quantized to 9 sig. digits in committed goldens, exact in lockstep
 - [ ] T-O06 Record goldens; harness asserts legacy matches its own goldens
+- [ ] T-O07 Test that `**` stays native through Vitest's transform too (not just `vite build`), so the lockstep compares the same operations (PR #2 review)
 
 ## G3 · Model (test-first, against goldens)
 - [ ] T-M01 `src/model/`: `START`, `WORLD`, normal pdf/cdf, `week`, `pull`, `next`, `project`, `settled`, `reasons`; operation order preserved; `legacyCompat` option (D-005)
@@ -45,7 +46,7 @@ Sunday 2026-12-27.
 - [ ] T-P01 Self-host Archivo from `@fontsource-variable/archivo`'s `wdth` file, declared as family `Archivo` (D-011); build test: `@font-face` has `font-stretch 75% 100%`
 - [ ] T-P02 Meta description, OG/Twitter meta, favicon; `og:image` from a hand-written SVG via `@resvg/resvg-js`
 - [ ] T-P03 `public/_headers` per PRD; test against the allowlist
-- [ ] T-P04 CSP guard test over `dist/`
+- [ ] T-P04 CSP guard test over `dist/`; also checks the built CSS is unminified and has no `data:` URIs (PR #2 review: the G1 test reads only the config)
 - [ ] T-P05 `CONTENT-REVIEW.md` generator + freshness test → Evan ticks (D-007)
 
 ## G6 · Deploy
