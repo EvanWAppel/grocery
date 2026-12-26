@@ -2,7 +2,7 @@
 
 The durable *why*. One entry per decision with a **real trade-off** — what was chosen, what was rejected, and why. Append-only; newest at the bottom. The agent drafts the entry; the human confirms it.
 
-> Entries D-001 to D-009 come from the 2026-12-25 interview; D-010 and D-011 from the PR #1 review. Choices made by Evan in the interview 2026-12-25; entries await his confirmation of the wording.
+> Entries D-001 to D-009 come from the 2026-12-25 interview; D-010 and D-011 from the PR #1 review. All confirmed by Evan 2026-12-26.
 
 ## D-001 · 2026-12-25 · Rebuild in TypeScript with the traffic-jam stack
 **Chose:** a faithful rewrite to Vite + vanilla strict TypeScript, with pnpm, Vitest + jsdom, Biome, `tsc --noEmit` and prek.
