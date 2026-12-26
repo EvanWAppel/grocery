@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Grocery store simulator</title>
+<meta name="claude:search" content="An interactive business simulator of one supermarket. Set prices, staffing, wages, fresh food orders, self-checkout and online orders, then watch the shelves, the checkout queue, a receipt of where each $100 goes, and profit over time. Yellow supermarket-circular look with an illustrated store. Also: grocery tycoon, retail economics explainer, unit economics game with cited sources.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15160f);--ink:light-dark(#1b1c12,#f4f1df);--soft:light-dark(#5a5b4c,#b9b6a0);
+--sign:light-dark(#ffd21f,#3a3107);--rule:light-dark(#dcdac9,#3b3c2f);--up:light-dark(#1f7a3d,#4fae6d);--down:light-dark(#c8321f,#ee6c58);
+--paper:light-dark(#fff,#22231a);--red:light-dark(#c8321f,#ee6c58);--wash:light-dark(#f7f5e9,#1d1e15);--btn:light-dark(#1b1c12,#ffd21f);--onbtn:light-dark(#fff,#1b1c12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding:24px 0 110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,figure,ol,ul{margin:0}
+h1,h2,h3,.tag b,#bar b{font-stretch:78%;font-weight:850;line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(27px,3.4vw,38px)}h3{font-size:22px;line-height:1.15}
+a{color:inherit;text-underline-offset:3px}
+sup{line-height:0;font-size:13px}sup+sup::before{content:', '}#levers{overflow-x:clip;overflow-clip-margin:6px}sup a{text-decoration:none;font-weight:700;color:var(--red);padding:4px 1px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.sign{background:var(--sign)}.wash{background:var(--wash)}
+.sign sup a{color:var(--ink)}.top{padding-bottom:0}.top .in{display:grid;gap:18px}
+.dek{max-width:66ch}
+.tags{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.tag{background:var(--paper);padding:10px 14px 12px;border-radius:3px}
+.tag b{display:block;font-size:clamp(25px,3vw,38px);font-variant-numeric:tabular-nums}
+.tag span{font-size:14px;color:var(--soft);display:block;line-height:1.3}
+.store{display:grid;grid-template-columns:1fr 1fr;margin-inline:calc(-1*max(5vw,16px));background:light-dark(#efe9cf,#26261b)}
+.store svg{display:block;width:100%;height:auto}
+.store text{font:700 14px Archivo,Arial,sans-serif}.cap{display:flex;justify-content:space-between;gap:16px;padding:12px max(12px,2.8%) 4px;font-size:14px;line-height:1.3;font-weight:650}.cap span:last-child{text-align:right}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:clamp(28px,4vw,60px);align-items:start}
+.lead{margin:10px 0 18px;max-width:66ch}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+button{font:650 16px/1.2 Archivo,Arial,sans-serif;min-height:44px;padding:9px 16px;border-radius:3px;border:1.5px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+button:hover{background:var(--sign)}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:disabled{opacity:.4;cursor:default}
+button.go{background:var(--btn);color:var(--onbtn);border-color:var(--btn)}
+#lesson{min-height:3em;margin:10px 0 0;max-width:66ch}
+.lever{padding:20px 0 18px;border-top:1px solid var(--rule)}
+.lever:first-child{border:0}
+.lh{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.lh label{font-weight:750;font-size:18px}.lh output{font-weight:850;font-stretch:78%;font-size:24px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lever p{font-size:15px;max-width:68ch}.now{font-weight:650}.why{color:var(--soft);margin-top:4px!important}
+input[type=range]{appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,transparent calc(var(--s) - 1.5px),var(--ink) 0 calc(var(--s) + 1.5px),transparent 0),var(--rule)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,transparent calc(var(--s) - 1.5px),var(--ink) 0 calc(var(--s) + 1.5px),transparent 0),var(--rule)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:var(--red);border:3px solid var(--bg);box-shadow:0 0 0 1.5px var(--red)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--red);border:3px solid var(--bg);box-shadow:0 0 0 1.5px var(--red)}
+.check{display:flex;gap:12px;align-items:center;min-height:44px;font-weight:750;font-size:18px;cursor:pointer}
+.check input{width:24px;height:24px;accent-color:var(--red);flex:none}
+.group{margin-top:30px;padding-top:14px;border-top:4px solid var(--ink)}
+.side{position:sticky;top:20px}
+.slip{background:light-dark(#fff,#f1eedc);color:#1b1c12;padding:22px 20px 30px;filter:drop-shadow(0 3px 9px #0003);
+--z:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;-webkit-mask:var(--z);mask:var(--z)}
+.slipwrap{filter:drop-shadow(0 2px 8px #0004)}
+.slip h2{font-size:27px;text-align:center}.slip .sub{text-align:center;font-size:14px;margin:4px 0 12px;color:#55564a}
+.slip table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.slip th{font-size:13px;font-weight:500;color:#55564a;text-align:right;padding-bottom:4px}.slip th:first-child,.slip td:first-child{text-align:left}
+.slip td{padding:4.5px 0;text-align:right;border-top:1px dashed #cfccb9}.slip td:last-child{color:#55564a;width:66px}
+.slip tfoot td{border-top:3px solid #1b1c12;font-weight:850;font-size:21px;padding-top:9px}.slip tfoot td:last-child{font-size:15px;font-weight:500}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(30px,5vw,72px)}
+.two p{max-width:62ch;margin-top:10px}
+#chart{display:block;width:100%;height:320px;margin-top:14px;touch-action:pan-y}
+#chart text{font:13px Archivo,Arial,sans-serif;fill:var(--soft)}#chart .k{fill:var(--ink);font-weight:700}
+.plot{position:relative}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:7px 10px;border-radius:3px;font-size:14px;line-height:1.35;white-space:nowrap}
+.row{display:grid;grid-template-columns:minmax(0,9.5em) 1fr 5.2em;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--rule);font-size:15px}
+.row i{display:block;height:16px;position:relative;background:linear-gradient(var(--soft),var(--soft)) 50%/1px 100% no-repeat}
+.row i u{position:absolute;top:0;height:16px}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+#bars{margin-top:16px}
+details{margin-top:16px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.scroll{overflow-x:auto}
+.data{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+.data th,.data td{text-align:left;padding:9px 14px 9px 0;border-top:1px solid var(--rule);vertical-align:top}
+#log th,#log td{text-align:right}#log th:first-child,#log td:first-child{text-align:left}
+.ideas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px clamp(24px,4vw,56px);margin-top:28px}
+.ideas b.n{display:block;font-size:44px;font-stretch:78%;font-weight:850;line-height:1;margin-bottom:8px}
+.ideas p{margin-top:8px;font-size:16px}
+.src{columns:2;column-gap:56px;padding-left:1.6em;margin-top:20px;font-size:15px}
+.src li{break-inside:avoid;margin-bottom:12px;padding-left:4px}.src li:target{background:var(--sign)}
+#bar{position:sticky;bottom:0;z-index:5;background:var(--ink);color:var(--bg);padding:10px max(5vw,16px)}
+#bar .in{display:flex;gap:10px 22px;align-items:center;flex-wrap:wrap}
+#bar b{font-size:23px;font-variant-numeric:tabular-nums}#bar span{font-size:14px;line-height:1.25}#bar .sp{flex:1}
+#bar button{border-color:var(--bg);color:var(--bg)}#bar button:hover{color:var(--ink)}
+#bar .go{background:light-dark(#ffd21f,#c8321f);color:light-dark(#1b1c12,#fff);border-color:transparent}
+#bar .go:hover{color:light-dark(#1b1c12,#fff);filter:brightness(1.07)}
+@media(max-width:940px){.desk,.two{grid-template-columns:minmax(0,1fr)}.side{position:static}.slipwrap{max-width:420px;margin:auto}.ideas{grid-template-columns:repeat(2,minmax(0,1fr))}.src{columns:1}}
+@media(max-width:640px){.store{grid-template-columns:1fr}.ideas{grid-template-columns:1fr}.tags{grid-template-columns:repeat(2,minmax(0,1fr))}.tag:first-child{grid-column:1/-1}
+#bar .in{gap:8px}#bar .in>div:first-child{flex:1 1 100%;display:flex;gap:10px;align-items:baseline}#bar br,#bar .sp{display:none}#bar button{flex:1 1 auto}#bar b{font-size:19px}#bar span{font-size:13px}#bar button{padding:8px 11px;font-size:15px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--rule)}.stack td{border:0!important;padding:2px 0!important}.stack td:first-child{font-weight:700}}
+</style></head><body>
+
+<header class="band sign top"><div class="in">
+  <h1>Run a grocery store</h1>
+  <p class="dek">You manage one supermarket that takes about $668,000 a week, the 2025 US average.<sup><a href="#s-2">2</a></sup> Food retailers kept 2.1 cents of each sales dollar as profit that year,<sup><a href="#s-1">1</a></sup> so small decisions decide whether you make money. <span id="opening"></span></p>
+  <div class="tags" id="tags" aria-live="polite"></div>
+  <div class="store" id="store"></div>
+</div></header>
+
+<main>
+<section class="band"><div class="in desk">
+  <div>
+    <h2>Make your decisions</h2>
+    <p class="lead">Move a control and the store, the receipt and the forecast all respond. The black mark on each slider is the store you were handed. When you like the plan, run the quarter and live with it.</p>
+    <div class="pre" id="presets"></div>
+    <p id="lesson" aria-live="polite"></p>
+    <div id="levers"></div>
+  </div>
+  <aside class="side"><div class="slipwrap"><div class="slip">
+    <h2>Where $100 goes</h2><p class="sub">Forecast for next quarter</p>
+    <table><thead><tr><th>Out of each $100 in sales</th><th>You</th><th>At start</th></tr></thead><tbody id="slip"></tbody><tfoot id="keep"></tfoot></table>
+  </div></div></aside>
+</div></section>
+
+<section class="band wash"><div class="in two">
+  <div>
+    <h2 id="trend">Profit over time</h2>
+    <p id="trendtext"></p>
+    <div class="plot"><svg id="chart" role="img" aria-label="Weekly profit by quarter, past and forecast"></svg><div id="tip" hidden></div></div>
+    <details><summary>See the numbers by quarter</summary><div class="scroll"><table class="data" id="log"></table></div></details>
+  </div>
+  <div>
+    <h2>Which decision did it</h2>
+    <p>Change in weekly profit once customers have fully reacted, compared with the store you were handed.</p>
+    <div id="bars"></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Six ideas that explain the business</h2>
+  <div class="ideas">
+    <article><b class="n">2.1%</b><h3>Profit is what survives a long list of costs</h3><p>Independent grocers kept 27.9% of sales after paying for goods in fiscal 2025.<sup><a href="#s-3">3</a></sup> A year earlier, running the store took 25.8% of sales, a record for that survey.<sup><a href="#s-4">4</a></sup> Very little is left between the two, so a one-point slip in any cost can halve profit.</p></article>
+    <article><b class="n">39%</b><h3>Cutting prices needs a flood of new sales</h3><p>With a 25% margin, a 7% price cut needs over 39% more units sold just to earn the same dollars. When the 86-store Dominick’s chain cut everyday prices 10% in test categories, units rose only 3% and profit on them fell 18%.<sup><a href="#s-6">6</a></sup></p></article>
+    <article><b class="n">12.6%</b><h3>Fresh food is a bet you place every day</h3><p>US supermarkets lost 12.6% of their fresh fruit and 11.6% of their fresh vegetables in 2011–12.<sup><a href="#s-10">10</a></sup> Order less and you throw out less, but shelves run bare. The best order leaves some waste on purpose.</p></article>
+    <article><b class="n">$4–$28</b><h3>Payroll is a cost that also sells</h3><p>Researchers studying a retailer with more than 500 stores linked each extra $1 of store payroll to $4 to $28 of extra sales.<sup><a href="#s-12">12</a></sup> Mercadona, a Spanish chain with 3.8% staff turnover, sold over 50% more per employee than US supermarkets.<sup><a href="#s-14">14</a></sup></p></article>
+    <article><b class="n">–$13</b><h3>An online order can sell more and earn less</h3><p>McKinsey put the profit on a $100 store basket at about $4. Pick and deliver the same basket by hand without extra fees and it loses about $13, because the store now does the shopper’s work.<sup><a href="#s-17">17</a></sup></p></article>
+    <article><b class="n">$10.5bn</b><h3>Suppliers pay for the stock on the shelf</h3><p>Kroger ended fiscal 2025 owing suppliers and others $10.5 billion while holding $6.9 billion of inventory.<sup><a href="#s-5">5</a></sup> Independents turn over their stock about 16 times a year,<sup><a href="#s-3">3</a></sup> so much of it can be sold before the bill is due.</p></article>
+  </div>
+</div></section>
+
+<section class="band wash"><div class="in">
+  <h2>How the model works</h2>
+  <p class="lead">The starting store is built from published averages. The way customers and staff react is partly measured and partly estimated, and this table says which. Treat results as a guide to direction and trade-offs, not as a forecast for a real store.</p>
+  <table class="data stack"><thead><tr><th>Part of the model</th><th>What it assumes</th><th>Basis</th></tr></thead><tbody id="method"></tbody></table>
+  <p class="lead" style="margin-top:18px">Left out: weekly specials, fees that brands pay for shelf space, fuel, pharmacy, tax and loan interest. The published figures come from different years and different kinds of grocer, so the starting store is a composite.</p>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Sources</h2>
+  <ol class="src" id="src"></ol>
+</div></section>
+</main>
+
+<div id="bar"><div class="in">
+  <div><b id="bprofit"></b><br><span id="bnote"></span></div><div class="sp"></div>
+  <button id="undo">Undo</button><button id="reset">Start over</button><button class="go" id="run">Run the quarter</button>
+</div></div>
+
+<script id="model">
+// ---------- The store model. Every constant is listed in "How the model works" on the page. ----------
+const START = {price:0, brand:21, fresh:35, buffer:10, hours:3950, wage:23, self:33, online:1, doors:0};
+const WORLD = {rival:0, inflation:0};
+const M = (() => {
+  const S0 = 668000, OOS0 = .066, SHELF0 = .0893, T0 = 15600, LOAD = 1.2, TURN0 = .44;
+  const STAFF0 = 131, HIRE = 2500, ENERGY = 45000 * 5.69 / 52, RENT = .029 * S0;
+  const pdf = z => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
+  const cdf = z => { // normal distribution, Abramowitz and Stegun 26.2.17
+    const t = 1 / (1 + .2316419 * Math.abs(z));
+    const p = pdf(z) * t * (.31938153 + t * (-.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+    return z > 0 ? 1 - p : p;
+  };
+  const SIG = .15; // daily swing in fresh demand
+  const left = b => SIG * ((b / SIG) * cdf(b / SIG) + pdf(b / SIG));
+  const short = b => SIG * (pdf(b / SIG) - (b / SIG) * (1 - cdf(b / SIG)));
+  const u0 = START.brand / 100, f0 = START.fresh / 100, s0 = START.self / 100, o0 = START.online / 100;
+  const norm = 1 - .2 * u0;                                  // store brand sells for 20% less
+  const ctrPrice = u => (1 - .2 * u) / norm;
+  const ctrCost = u => ((1 - u) * .74 + u * .52) / norm;     // margins of 26% and 35%
+  const freshCost = (.682 - (1 - f0) * ctrCost(u0)) / f0;    // sets starting gross margin at 27.9%
+  const spoilK = .025 / (f0 * left(START.buffer / 100));
+  const cap = (x, a, b) => Math.min(b, Math.max(a, x));
+  const fixedHours = START.hours - 629 - 1809 - T0 * ((1 - s0) * 3.3 + s0 * 1.1) / 60 - o0 * S0 / 112 * .6;
+
+  // One quarter, given how many customers (loyal = 1 at the start) still think of this as their store.
+  function week(d, w, loyal) {
+    const p = d.price / 100, u = d.brand / 100, f = d.fresh / 100, b = d.buffer / 100, s = d.self / 100, o = d.online / 100;
+    const mkt = w.inflation ? .03 : 0, infl = w.inflation ? .05 : 0;
+    const turnover = cap(TURN0 * (START.wage / d.wage) ** 3, .04, 1.6);
+    const able = d.hours * cap(1 - .5 * (turnover - TURN0), .4, 1.2);
+    const freshShort = short(b);
+    const cust = loyal * Math.exp(-.3 * p);
+    let vol = cust, need = START.hours, r = 1, oos = OOS0;
+    for (let i = 0; i < 60; i++) {
+      const sales = S0 * vol * ((1 - f) * ctrPrice(u) + f) * (1 + p) * (1 + mkt);
+      need = fixedHours + 629 * vol * (1 - f) / (1 - f0) + 1809 * vol * f / f0
+        + T0 * cust * ((1 - s) * 3.3 + s * 1.1) / 60 + o * sales / 112 * .6;
+      r = able / need;
+      oos = cap(SHELF0 * r ** -2.5, .02, .6) * (1 - f) + freshShort * f;
+      const nv = cust * (1 - .48 * (oos - OOS0)) * (1 + .3 * (o - o0));
+      vol = (vol + nv) / 2;
+    }
+    const sales = S0 * vol * ((1 - f) * ctrPrice(u) + f) * (1 + p) * (1 + mkt);
+    const goods = S0 * vol * ((1 - f) * ctrCost(u) + f * freshCost) * (1 + infl);
+    const spoil = S0 * vol * f * left(b) * spoilK * (1 + infl);
+    const theft = sales * .014 * (1 + .407 * s) / (1 + .407 * s0) * (1 + .3 * (turnover - TURN0));
+    const labor = d.hours * d.wage * LOAD + (turnover * d.hours / START.hours - TURN0) * STAFF0 * HIRE / 52;
+    const energy = ENERGY * (d.doors ? .8 : 1);
+    const cards = sales * .0124;
+    const orders = o * sales / 112;
+    const delivery = orders * (112 * .08 - 5);
+    const rent = RENT + (d.doors ? 240000 / 520 : 0);
+    const other = .0462 * S0;
+    const profit = sales - goods - spoil - theft - labor - energy - cards - delivery - rent - other;
+    const wait = cap(4 * r ** -3, .5, 30);
+    return {sales, goods, spoil, theft, shrink: spoil + theft, labor, energy, cards, delivery, rent, other, profit,
+      margin: profit / sales, gross: 1 - (goods + spoil + theft) / sales, need, able, r, oos, freshShort, wait, turnover, orders,
+      cust, spoilRate: spoil / (S0 * vol * f), loyal};
+  }
+  // Where loyalty settles if this experience never changes.
+  function pull(d, w, o) {
+    const p = d.price / 100, u = d.brand / 100 - u0, f = d.fresh / 100 - f0, s = d.self / 100;
+    return Math.exp(-2.9 * p - 25 * Math.max(0, p) ** 2
+      - 3.5 * (o.oos - OOS0) - .035 * (o.wait - 4)
+      + .10 * u - .9 * u * u + .5 * f - 1.2 * f * f
+      - .2 * Math.max(0, s - .5) ** 2) * (w.rival ? .745 : 1);
+  }
+  const STEP = .35;
+  function next(d, w, loyal) { // customers react within the quarter to what they find in it
+    let l = loyal, o;
+    for (let i = 0; i < 25; i++) { o = week(d, w, l); l = (l + loyal + STEP * (pull(d, w, o) - loyal)) / 2; }
+    return week(d, w, l);
+  }
+  function project(d, w, loyal, n) { const a = []; for (let i = 0; i < n; i++) { const o = next(d, w, loyal); a.push(o); loyal = o.loyal; } return a; }
+  const settled = (d, w) => project(d, w, 1, 24)[23];
+  // Split the change in settled profit between decisions: average of applying them first-to-last and last-to-first.
+  function reasons(d, w) {
+    const steps = [...Object.keys(START).map(k => ['d', k]), ...Object.keys(WORLD).map(k => ['w', k])], sum = {};
+    for (const order of [steps, [...steps].reverse()]) {
+      const cd = {...START}, cw = {...WORLD}; let prev = settled(cd, cw).profit;
+      for (const [t, k] of order) {
+        const src = t === 'd' ? d : w, dst = t === 'd' ? cd : cw;
+        let now = prev;
+        if (src[k] !== dst[k]) { dst[k] = src[k]; now = settled(cd, cw).profit; }
+        sum[k] = (sum[k] || 0) + (now - prev) / 2; prev = now;
+      }
+    }
+    return sum;
+  }
+  return {week, next, project, settled, reasons};
+})();
+
+</script>
+<script>
+{
+const $ = i => document.getElementById(i), c = n => `<sup><a href="#s-${n}">${n}</a></sup>`;
+const pct = (x, d = 1) => (x < 0 ? '–' : '') + Math.abs(x * 100).toFixed(d) + '%', usd = x => (x < 0 ? '–$' : '$') + Math.abs(Math.round(x)).toLocaleString('en-US');
+const big = x => (x < 0 ? '–$' : '$') + Math.abs(x / 1000).toFixed(1) + 'k', sgn = x => (Math.round(x / 100) === 0 ? '$0' : (x < 0 ? '–$' : '+$') + Math.abs(x / 1000).toFixed(1) + 'k');
+const base = M.settled(START, WORLD);
+
+const LEVERS = [
+ ['What you sell', [
+  {k:'price', n:'Shelf prices compared with rivals', min:-10, max:10, step:1, f:v => v === 0 ? 'Same' : Math.abs(v) + (v > 0 ? '% higher' : '% lower'),
+   now:(o, l) => `Customers: ${chg(o.cust)} next quarter, ${chg(l.cust)} after two years.`,
+   why:`Shoppers are slow to react. Dominick’s raised everyday prices 10% in a store test and lost only 3% of units while profit rose 15%.${c(6)} Tests like that are short. Given time, households switch stores.${c(7)}`},
+  {k:'brand', n:'Store brands, share of packaged goods', min:5, max:55, step:1, f:v => v + '%',
+   now:o => `You keep ${pct(o.gross)} of sales after paying for goods and losses.`,
+   why:`Store brands took 21.3% of US grocery dollars after five years of gains.${c(8)} One estimate puts their margin at 35%, against 26% for national brands.${c(9)} They also sell for less, so a better percentage can mean fewer dollars.`},
+  {k:'fresh', n:'Fresh food, share of sales', min:20, max:55, step:1, f:v => v + '%',
+   now:o => `The work in the store needs ${Math.round(o.need).toLocaleString('en-US')} staff hours a week.`,
+   why:`Produce, meat and deli bring people in and carry higher margins, but they eat labor. Payroll runs 3–5% of sales in the center aisles and 40–50% in a full-service deli.${c(11)}`},
+  {k:'buffer', n:'Fresh order, compared with expected demand', min:-10, max:30, step:1, f:v => v === 0 ? 'Exact' : Math.abs(v) + (v > 0 ? '% extra' : '% short'),
+   now:o => `${pct(o.spoilRate)} of fresh food is thrown out; ${pct(o.freshShort)} of fresh demand finds an empty tray.`,
+   why:`You order before you know who will come. Independent grocers lost 3.9% of all sales to spoilage, theft and errors in fiscal 2025.${c(3)}`}]],
+ ['Who runs it', [
+  {k:'hours', n:'Staff hours a week', min:2800, max:4800, step:50, f:v => v.toLocaleString('en-US'),
+   now:o => { const g = Math.round((o.able - o.need) / 10) * 10; return `The work needs ${Math.round(o.need).toLocaleString('en-US')} hours. You are ${Math.abs(g) < 40 ? 'about right' : Math.abs(g).toLocaleString('en-US') + (g < 0 ? ' short' : ' over')}${Math.abs(g) < 40 ? '' : ', after allowing for new staff still learning'}.`; },
+   why:`Labor and benefits are the biggest running cost, 16.3% of sales at independents in 2024.${c(4)} Cutting hours pays at once. The empty shelves and lines cost you later.`},
+  {k:'wage', n:'Average pay per hour', min:17, max:30, step:.5, f:v => '$' + v.toFixed(2),
+   now:o => `Staff turnover: ${Math.round(o.turnover * 100)}% a year.`,
+   why:`Food store workers averaged $22.87 an hour in October 2026; the median cashier made $16.45 in 2025.${c(13)} Turnover at independents averaged 44%.${c(3)} Better pay keeps people who know the job, which buys back part of the raise.`}]],
+ ['How people pay and collect', [
+  {k:'self', n:'Self-checkout, share of transactions', min:0, max:95, step:1, f:v => v + '%',
+   now:o => `Theft and scanning errors: ${pct(o.theft / o.sales, 2)} of sales. Hours needed: ${Math.round(o.need).toLocaleString('en-US')}.`,
+   why:`About a third of US grocery transactions are self-checkout.${c(1)} Losses rose 22% on average in the first year it was introduced.${c(15)} It only saves money if you then cut or redeploy the freed hours.`},
+  {k:'online', n:'Online orders, share of sales', min:0, max:20, step:1, f:v => v + '%',
+   now:o => `${Math.round(o.orders).toLocaleString('en-US')} orders a week, costing ${usd(o.delivery)} in delivery after fees, plus picking time.`,
+   why:`Online baskets are larger, $112 against $42.83 in store in 2023.${c(22)} Picking adds about $8 per $100 and home delivery about $8 more.${c(17)}`}]]];
+const CHECKS = [
+ {t:'d', k:'doors', n:'Put doors on the open refrigerators', why:`Refrigeration uses over half of a supermarket’s electricity, and ENERGY STAR once equated $1 of energy saved with $59 of extra sales.${c(19)} This costs $240,000, spread over ten years, and cuts the energy bill by a fifth (both estimates).`},
+ {t:'w', k:'rival', n:'What if a supercenter opens nearby?', why:`One supermarket studied lost 17% of its volume when a Walmart Supercenter arrived, mostly because people visited less often.${c(20)} Large chains facing Walmart cut empty shelves by about a third.${c(21)}`},
+ {t:'w', k:'inflation', n:'What if supplier costs jump 5%?', why:`Rivals raise prices 3% and yours move with them (an assumption). The gap comes out of your margin until you act.`}];
+
+const PRESETS = [
+ ['The store you were handed', {}, 'An average store with average results. Change one thing at a time from here to see what each decision does by itself.'],
+ ['Raise prices 10%', {price:10}, 'Profit leaps in the first quarter and looks like genius. Then regulars drift away and most of the gain goes with them.'],
+ ['Price cutter', {price:-6, brand:40, fresh:25, hours:3550, self:60}, 'Low prices fill the store, yet it loses money. Discounters make this work with a far cheaper operation: Aldi’s labor is about 6% of sales, by one estimate.' + c(11)],
+ ['Skeleton crew', {hours:3200, wage:19, self:70}, 'The payroll saving arrives at once. Watch the shelves and the lines, then watch sales shrink for two years.'],
+ ['Fresh market', {price:3, fresh:45, hours:4600, wage:25, buffer:8}, 'Full, well-staffed and busy. It sells more than the average store, and has to work hard to keep any of it.'],
+ ['Online push', {online:15, hours:4350}, 'Hundreds of extra orders, and staff walking the aisles to pick them. Look at how little profit the added sales bring.']];
+
+const METHOD = [
+ ['Starting sales','$668,000 a week',c(2)],
+ ['Starting gross margin','27.9% of sales after 3.9% is lost to spoilage, theft and errors. Split here into 2.5 points of fresh waste and 1.4 of theft and errors.',c(3)+' Split: estimate'],
+ ['Labor','3,950 hours at $23 plus 20% for benefits and payroll taxes, matching 16.3% of sales',c(4)+c(13)+' Benefits rate: estimate'],
+ ['Rent and equipment','2.9% of starting sales and fixed in dollars, from Kroger’s 0.6% rent and 2.3% depreciation',c(5)],
+ ['Energy','$5.69 per square foot a year for 45,000 square feet. The rate comes from a page using 2003 survey data.',c(19)+' Store size: estimate'],
+ ['Card fees','1.24% of sales. Cards are 81% of sales; credit card fees average 2.35%; the model assumes 0.5% for debit and a 45/36 split.',c(1)+c(18)+' Debit: estimate'],
+ ['Everything else','4.62% of starting sales, fixed, so that all expenses add up to 25.8%',c(4)],
+ ['Price, first weeks','A 10% price change moves units 3% the other way',c(6)],
+ ['Price, long run','About 3.2% of customers for each 1%, and more steeply above rivals’ prices. A UK study found an average margin of 0.31, which implies roughly this under standard pricing theory.',c(7)+' Inference'],
+ ['Speed of reaction','35% of the remaining gap closes each quarter','Estimate'],
+ ['Empty shelves','6.6% of items at the start. An empty shelf loses 48% of the sale, from an 8.3% average gap costing 4% of sales. Repeated gaps also drive customers away.',c(3)+c(16)+' Loyalty effect: estimate'],
+ ['Short staffing','Gaps and lines grow faster than the shortage. Cutting 550 hours costs about $3.80 of sales per $1 saved after two years, just under the low end of the published range.',c(12)+' Curve: estimate'],
+ ['Work to be done','Checkout is 17% of hours; the center aisles cost 4% of their sales and fresh about 21% of its sales',c(11)],
+ ['Pay and turnover','44% turnover at $23, falling quickly as pay rises. Ten points of turnover cost 5% of productivity, and each replacement costs $2,500.',c(3)+' Response: estimate'],
+ ['Fresh demand','Swings by 15% around the forecast, day to day','Estimate'],
+ ['Online orders','36 minutes to pick and pack; delivery costs 8% of the order less a $5 fee; 30% of online sales are new',c(17)+' Fee, time and new share: estimates'],
+ ['Rival opens','Strong enough to take about 17% of customers if you change nothing',c(20)]];
+
+const SOURCES = [
+ ['FMI, “Stats and facts from FMI’s signature operations benchmarking report,” July 2026','https://www.fmi.org/blog/view/fmi-blog/2026/07/07/stats-and-facts-from-fmi-s-signature-operations-benchmarking-report'],
+ ['Incisiv, “FMI food industry facts, net margin” (reports FMI’s 2025 weekly sales figure)','https://incisiv.com/research/grocery/commerce/resources/fmi-food-industry-facts-net-margin'],
+ ['The Shelby Report, “Annual FMS/NGA study: independents held firm in fiscal 2025,” July 2026','https://theshelbyreport.com/2026/07/30/annual-fms-nga-study-independents-held-firm-in-fiscal-2025/'],
+ ['The Shelby Report, “Key takeaways from the 2025 FMS/NGA independent grocers financial study,” June 2025 (2024 results)','https://theshelbyreport.com/2025/06/30/independent-grocers-show-resilience-key-takeaways-from-the-2025-fms-nga-u-s-independent-grocers-financial-study/'],
+ ['Kroger, fourth quarter and full-year 2025 results, filed with the SEC','https://www.sec.gov/Archives/edgar/data/56873/000110465926023800/tm267907d1_ex99-1.htm'],
+ ['Hoch, Drèze and Purk, “EDLP, Hi-Lo, and Margin Arithmetic,” Journal of Marketing, 1994','http://www.davidreiley.com/FieldExperimentsCourse/papers/FullReadingList/DrezeEverydayLowPricing.pdf'],
+ ['Thomassen, Smith, Seiler and Schiraldi, “Multi-category competition and market power: a model of supermarket pricing,” conference draft; published in American Economic Review, 2017','https://conference.nber.org/conf_papers/f88727/f88727.pdf'],
+ ['Grocery Dive, on Private Label Manufacturers Association 2025 sales data','https://www.grocerydive.com/news/private-label-record-sales-volume-2025-plma/810093'],
+ ['Supermarket Perimeter, “Study: margins higher for private label than national brands,” August 2019 (Mercator Advisory Group)','https://supermarketperimeter.com/articles/3941-study-margins-higher-for-private-label-than-national-brands'],
+ ['USDA Economic Research Service, supermarket shrink estimates 2011–12, Economic Information Bulletin 155','https://ageconsearch.umn.edu/record/262142/files/59692_eib155.pdf'],
+ ['Errol Schweizer, “Grocery labor economics 101,” The Checkout Grocery Update, April 2026 (practitioner estimates)','https://grocerynerd.substack.com/p/grocery-update-153-grocery-labor'],
+ ['Knowledge at Wharton, on research by Fisher, Krishnan and Netessine into payroll and sales','https://knowledge.wharton.upenn.edu/podcast/knowledge-at-wharton-podcast/out-of-stock-it-might-be-your-employee-payroll-not-your-supply-chain-thats-to-blame/'],
+ ['US Bureau of Labor Statistics, Food and beverage retailers','https://www.bls.gov/iag/Tgs/iag445.htm'],
+ ['Harvard Business School Working Knowledge, “How Mercadona fixes retail’s ‘last 10 yards’ problem” (2008 comparison)','https://www.library.hbs.edu/working-knowledge/how-mercadona-fixes-retails-last-10-yards-problem'],
+ ['University of Leicester, on the ECR Self-Checkout Loss Report, June 2026','https://le.ac.uk/news/2026/june/retail-loss-self-checkout'],
+ ['FMI, “New industry study explores root causes of global out-of-stock dilemma,” October 2002','https://fmi.org/newsroom/news-archive/view/2002/10/14/new-industry-study-explores-root-causes-of-global-out-of-stock-dilemma'],
+ ['McKinsey, “Achieving profitable online grocery order fulfillment”','https://www.mckinsey.com/industries/retail/our-insights/achieving-profitable-online-grocery-order-fulfillment'],
+ ['Progressive Grocer, “Credit and debit card swipe fees reach new record in 2024”','https://progressivegrocer.com/credit-and-debit-card-swipe-fees-reach-new-record-2024'],
+ ['University of Illinois Smart Energy Design Assistance Center, Supermarkets','https://smartenergy.illinois.edu/supermarkets/'],
+ ['“Market entry and consumer behavior: an investigation of a Wal-Mart Supercenter,” Marketing Science, 2006','https://pubsonline.informs.org/doi/fpi/10.1287/mksc.1050.0176'],
+ ['Matsa, “Competition and product quality in the supermarket industry,” Quarterly Journal of Economics, 2011','https://econpapers.repec.org/RePEc:oup:qjecon:v:126:y:2011:i:3:p:1539-1591'],
+ ['FMI, Food industry facts','https://www.fmi.org/our-research/food-industry-facts']];
+
+function chg(x) { const v = (x - 1) * 100; return Math.abs(v) < .5 ? 'no change' : (v > 0 ? 'up ' : 'down ') + Math.abs(v).toFixed(0) + '%'; }
+
+// ---------- State ----------
+const fresh = () => ({d:{...START, price:10}, w:{...WORLD}, hist:[], undo:[], example:true});
+let S = fresh();
+const KEY = 'grocery-sim-1';
+const good = x => x && x.d && x.w && Array.isArray(x.hist) && Array.isArray(x.undo) && Object.keys(START).every(k => Number.isFinite(x.d[k])) && x.hist.every(h => Number.isFinite(h.profit) && Number.isFinite(h.loyal));
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const loyal = () => S.hist.length ? S.hist[S.hist.length - 1].loyal : 1;
+const mark = () => { S.undo.push(JSON.stringify({d:S.d, w:S.w, hist:S.hist, example:S.example})); if (S.undo.length > 60) S.undo.shift(); };
+
+// ---------- Fixed parts ----------
+$('presets').innerHTML = PRESETS.map((p, i) => `<button data-p="${i}">${p[0]}</button>`).join('');
+$('levers').innerHTML = LEVERS.map(([g, ls]) => `<div class="group"><h3>${g}</h3>${ls.map(l => `<div class="lever"><div class="lh"><label for="${l.k}">${l.n}</label><output id="v-${l.k}" for="${l.k}"></output></div>
+<input type="range" id="${l.k}" min="${l.min}" max="${l.max}" step="${l.step}" style="--s:calc(13px + (100% - 26px)*${(START[l.k] - l.min) / (l.max - l.min)})"><p class="now" id="n-${l.k}"></p><p class="why">${l.why}</p></div>`).join('')}</div>`).join('')
+ + `<div class="group"><h3>Invest, or face a shock</h3>${CHECKS.map(x => `<div class="lever"><label class="check"><input type="checkbox" id="${x.k}">${x.n}</label><p class="why">${x.why}</p></div>`).join('')}</div>`;
+$('method').innerHTML = METHOD.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('');
+$('src').innerHTML = SOURCES.map(([t, u], i) => `<li id="s-${i + 1}"><a href="${u}">${t}</a></li>`).join('');
+
+// ---------- The store picture ----------
+const rnd = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+const PACK = ['#c8321f', '#2f6db3', '#e88a1a', '#7a3f8f', '#1f7a3d'], SKIN = ['#8d5a3b', '#e0ac82', '#5c3a26', '#f0c9a4', '#b67a50'], COAT = ['#2f6db3', '#c8321f', '#6b4a8a', '#3d7f86', '#d9772b', '#4c5a34'];
+const person = (x, y, i, apron) => `<g transform="translate(${x} ${y})"><path d="M-9-2v-26h7v26zM2-2v-26h7v26z" fill="#2c2f3a"/><path d="M-12-26v-25q0-13 12-13t12 13v25z" fill="${apron ? '#f4f1df' : COAT[i % 6]}"/>${apron ? '<path d="M-8-26v-24h16v24z" fill="#1f7a3d"/>' : ''}<circle cy="-74" r="9.5" fill="${SKIN[i % 5]}"/><path d="M-10-75q0-11 10-11t10 11q-10-6-20 0z" fill="${['#2a1c14', '#4a2d18', '#8a6a3a'][i % 3]}"/></g>`;
+const room = (inner, label, l, rt) => `<div><div class="cap"><span>${l}</span><span>${rt}</span></div><svg viewBox="0 36 600 304" role="img" aria-label="${label}"><rect width="600" height="262" fill="light-dark(#efe9cf,#26261b)"/><rect y="262" width="600" height="78" fill="light-dark(#cfc7a5,#3a3829)"/><rect y="262" width="600" height="5" fill="light-dark(#b3aa86,#4b4835)"/>${inner}</svg></div>`;
+function draw(o) {
+  const d = S.d, split = Math.round(596 * (1 - d.fresh / 100) - 6), W = split - 24;
+  let a = `<rect x="16" y="46" width="${W + 8}" height="236" fill="#6d5a3c"/><rect x="20" y="50" width="${W}" height="228" fill="#49402c"/>`;
+  const cols = Math.floor(W / 17), cw = W / cols, n = cols * 4;
+  const order = [...Array(n).keys()].sort((p, q) => rnd(p) - rnd(q)), gone = new Set(order.slice(0, Math.round(n * o.shelfGap)));
+  for (let r = 0; r < 4; r++) {
+    const y = 104 + r * 57;
+    for (let k = 0; k < cols; k++) { const i = r * cols + k; if (gone.has(i)) continue;
+      const own = rnd(Math.floor(i / 2) + 400) < d.brand / 100, h = 27 + rnd(Math.floor(i / 3) + 90) * 15, x = 20 + k * cw + 1.5;
+      a += `<rect x="${x.toFixed(1)}" y="${(y - h).toFixed(1)}" width="${(cw - 3).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${own ? '#ffd21f' : PACK[Math.floor(rnd(Math.floor(i / 3) + 7) * 5)]}"/><rect x="${x.toFixed(1)}" y="${(y - h * .62).toFixed(1)}" width="${(cw - 3).toFixed(1)}" height="7" fill="${own ? '#1b1c12' : '#fff'}" opacity=".85"/>`; }
+    a += `<rect x="20" y="${y}" width="${W}" height="7" fill="#b89b68"/>`;
+  }
+  const fw = 600 - split - 10, crates = Math.max(1, Math.round(fw / 74)), kw = fw / crates, FR = ['#d8402b', '#f0932b', '#7bb241', '#e8c22e', '#8e3b63'];
+  for (let r = 0; r < 2; r++) for (let k = 0; k < crates; k++) {
+    const x = split + 6 + k * kw, y = 176 + r * 74, i = r * crates + k, across = Math.floor((kw - 10) / 13), fill = Math.max(1, Math.min(4, Math.round(2.4 + d.buffer / 12)));
+    for (let q = fill - 1; q >= 0; q--) for (let m = 0; m < across - q; m++) {
+      const id = i * 50 + q * 12 + m; if (rnd(id + 3) < o.freshShort * 2.2) continue;
+      a += `<circle cx="${(x + 11 + q * 6.5 + m * 13).toFixed(1)}" cy="${y - 4 - q * 10}" r="7.4" fill="${rnd(id + 900) < o.spoilRate ? '#6b5a35' : FR[i % 5]}"/>`; }
+    a += `<path d="M${x} ${y}h${kw - 6}l-4 30h${14 - kw}z" fill="#a57c45"/><path d="M${x} ${y}h${kw - 6}v5h${6 - kw}z" fill="#c79a5b"/>`;
+  }
+  a += `<path d="M${split + 6} 280h${fw - 6}v8h${6 - fw}z" fill="#6d5a3c"/>`;
+  a += person(Math.min(split - 40, 200), 318, 2, 1) + person(Math.min(split - 90, 90), 324, 3);
+  // checkout side
+  let b = '';
+  const kiosks = Math.round(d.self / 100 * 6), lanes = Math.max(d.self > 92 ? 0 : 1, Math.round(4 * (1 - d.self / 100)));
+  b += `<rect x="470" y="60" width="118" height="202" fill="light-dark(#a9cbd6,#1c2f3b)"/><path d="M526 60h6v202h-6z" fill="#6d5a3c"/>`;
+  const vans = Math.min(3, Math.ceil(o.orders / 350));
+  for (let i = vans - 1; i >= 0; i--) b += `<g transform="translate(${478 + i * 7} ${196 - i * 38})"><path d="M0 0h62v44H0z" fill="#fff"/><path d="M62 12h22l12 18v14H62z" fill="#c8321f"/><path d="M68 17h12l7 11H68z" fill="#cfe4ea"/><circle cx="16" cy="46" r="8" fill="#23241a"/><circle cx="76" cy="46" r="8" fill="#23241a"/></g>`;
+  b += `<rect x="0" y="152" width="456" height="110" fill="light-dark(#dfd7b6,#313023)"/>`;
+  for (let i = 0; i < kiosks; i++) { const x = 28 + i * 40; b += `<g transform="translate(${x} 78)"><path d="M0 0h26v24H0z" fill="#23241a"/><path d="M3 3h20v18H3z" fill="#7fc4d6"/><path d="M9 24h8v20H9z" fill="#77725c"/><path d="M-3 44h32v34H-3z" fill="#c9c3a8"/></g>`; }
+  const q = Math.max(0, Math.min(9, Math.round(o.wait * .75))), n2 = Math.max(1, lanes);
+  for (let i = 0; i < lanes; i++) { const x = 22 + i * 108; b += person(x + 74, 246, i + 1, 1) + `<path d="M${x} 206h96v56h-96z" fill="#c8321f"/><path d="M${x} 206h96v9h-96z" fill="#23241a"/><path d="M${x + 14} 194h14v12h-14z" fill="#ffd21f"/><path d="M${x + 34} 188h10v18h-10z" fill="#1f7a3d"/><path d="M${x + 88} 150h4v56h-4z" fill="#77725c"/><circle cx="${x + 90}" cy="147" r="11" fill="#ffd21f"/><text x="${x + 90}" y="152" text-anchor="middle" style="fill:#1b1c12">${i + 1}</text>`; }
+  for (let i = 0; i < q; i++) b += person(34 + i * 47 + rnd(i) * 8, 326 + (i % 2) * 6, i + 1);
+  $('store').innerHTML = room(a, `Store shelves, ${pct(o.shelfGap)} empty, beside fresh food with ${pct(o.spoilRate)} wasted`, `Shelves: ${pct(o.shelfGap)} empty`, `Fresh food: ${pct(o.spoilRate)} thrown out`) + room(b, `Checkout with an average wait of ${o.wait.toFixed(1)} minutes`, d.self ? `Self-checkout: ${d.self}% of transactions` : 'No self-checkout', `Online: ${Math.round(o.orders).toLocaleString('en-US')} orders a week`);
+}
+
+// ---------- Chart ----------
+let pts = [], split0 = 0, hov = null, geo = null;
+function chart() {
+  const el = $('chart'), W = el.clientWidth || 600, H = 320, L = 50, R = 14, T = 24, B = 30;
+  const ys = pts.map(p => p.profit / 1000).concat(base.profit / 1000, 0); let lo = Math.min(...ys), hi = Math.max(...ys);
+  const st = [2, 5, 10, 20, 50, 100, 200].find(s => (hi - lo) / s <= 5) || 500; lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st;
+  const X = i => L + i * (W - L - R) / (pts.length - 1), Y = v => T + (hi - v) * (H - T - B) / (hi - lo), path = (a, off) => a.map((p, i) => `${i ? 'L' : 'M'}${X(i + off).toFixed(1)} ${Y(p.profit / 1000).toFixed(1)}`).join('');
+  let s = ''; for (let v = lo; v <= hi + .01; v += st) s += `<path d="M${L} ${Y(v)}H${W - R}" stroke="var(--rule)" stroke-width="${v === 0 ? 2.5 : 1}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v < 0 ? '–' : ''}$${Math.abs(v)}k</text>`;
+  const every = Math.ceil(pts.length / (W / 62));
+  pts.forEach((p, i) => { if (i % every === 0) s += `<text x="${X(i)}" y="${H - 8}" text-anchor="${i ? 'middle' : 'start'}">${i ? 'Q' + i : 'Start'}</text>`; });
+  s += `<path d="${path(pts.slice(0, split0 + 1), 0)}" fill="none" stroke="var(--red)" stroke-width="2.5"/><path d="${path(pts.slice(split0), split0)}" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="3 5" stroke-linecap="round"/>`;
+  s += pts.slice(0, split0 + 1).map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.profit / 1000)}" r="4.5" fill="var(--red)" stroke="var(--wash)" stroke-width="2"/>`).join('');
+  s += `<text class="k" x="${L}" y="13">Profit per week. Solid: done. Dotted: forecast.</text>`;
+  if (hov !== null && pts[hov]) s += `<path d="M${X(hov)} ${T}V${H - B}" stroke="var(--ink)"/><circle cx="${X(hov)}" cy="${Y(pts[hov].profit / 1000)}" r="6" fill="var(--red)" stroke="var(--wash)" stroke-width="2"/>`;
+  el.setAttribute('viewBox', `0 0 ${W} ${H}`); el.innerHTML = s; geo = {X, Y, W, L, R};
+  const t = $('tip'), p = pts[hov]; t.hidden = hov === null || !p;
+  if (!t.hidden) { t.innerHTML = `<b>${hov ? 'Quarter ' + hov : 'Start'}${hov > split0 ? ' (forecast)' : ''}</b><br>Profit ${usd(p.profit)} a week<br>Sales ${usd(p.sales)} a week`; const x = X(hov); t.style.left = Math.max(0, Math.min(W - t.offsetWidth, x > W / 2 ? x - t.offsetWidth - 12 : x + 12)) + 'px'; t.style.top = '34px'; }
+}
+const NAMES = {price:'Shelf prices', brand:'Store brands', fresh:'Fresh share', buffer:'Fresh ordering', hours:'Staff hours', wage:'Pay', self:'Self-checkout', online:'Online orders', doors:'Refrigerator doors', rival:'New supercenter', inflation:'Supplier costs'};
+
+// ---------- Redraw ----------
+function render() {
+  const {d, w} = S, proj = M.project(d, w, loyal(), 8), o = proj[0], end = proj[7], long = M.settled(d, w);
+  o.shelfGap = Math.max(0, (o.oos - o.freshShort * d.fresh / 100) / (1 - d.fresh / 100));
+  const q = S.hist.length;
+  $('opening').textContent = S.example && !q ? 'To show you how it works, this store has just raised its prices 10%.' : '';
+  $('tags').innerHTML = [[usd(o.profit), 'profit a week, before tax'], [pct(o.margin), 'of sales kept as profit'], ['$' + Math.round(o.sales / 1000) + 'k', 'sales a week'], [pct(o.oos), 'of items out of stock'], [o.wait.toFixed(1) + ' min', 'average checkout wait']].map(([a, b], i) => `<div class="tag"><b${i < 2 && o.profit < 0 ? ' style="color:var(--down)"' : ''}>${a}</b><span>${b}</span></div>`).join('');
+  for (const [, ls] of LEVERS) for (const l of ls) { const e = $(l.k); if (+e.value !== d[l.k]) e.value = d[l.k]; $('v-' + l.k).textContent = l.f(d[l.k]); e.setAttribute('aria-valuetext', l.f(d[l.k])); $('n-' + l.k).textContent = l.now(o, end); }
+  for (const x of CHECKS) $(x.k).checked = !!(x.t === 'd' ? d : w)[x.k];
+  const same = i => Object.keys(START).every(k => d[k] === (PRESETS[i][1][k] ?? START[k])); let on = -1;
+  document.querySelectorAll('[data-p]').forEach((b, i) => { const s = same(i); b.setAttribute('aria-pressed', s); if (s) on = i; });
+  $('lesson').innerHTML = on < 0 ? 'Your own plan. The chart further down shows how it plays out over the next two years.' : PRESETS[on][2];
+  const rows = [['Goods from suppliers', 'goods'], ['Thrown out, stolen or lost', 'shrink'], ['Staff', 'labor'], ['Rent and equipment', 'rent'], ['Card fees', 'cards'], ['Energy', 'energy'], ['Delivery, after fees', 'delivery'], ['Everything else', 'other']];
+  const m = (x, k) => (x[k] / x.sales * 100).toFixed(2);
+  $('slip').innerHTML = rows.map(([n, k]) => `<tr><td>${n}</td><td>${m(o, k)}</td><td>${m(base, k)}</td></tr>`).join('');
+  const kept = o.margin * 100;
+  $('keep').innerHTML = `<tr><td>${kept < 0 ? 'You lose' : 'You keep'}</td><td${kept < 0 ? ' style="color:#c8321f"' : ''}>$${Math.abs(kept).toFixed(2)}</td><td>${m(base, 'profit')}</td></tr>`;
+  draw(o);
+  pts = [base, ...S.hist, ...proj]; split0 = q; if (hov >= pts.length) hov = null; chart();
+  const now = o.profit, then = end.profit, diff = then - now;
+  $('trend').textContent = Math.abs(diff) < 1200 ? 'Profit holds steady' : diff > 0 ? 'Profit builds as customers return' : 'Profit fades as customers drift away';
+  $('trendtext').textContent = `If you hold this plan, next quarter makes ${usd(now)} a week. Two years on it makes ${usd(then)}, against ${usd(base.profit)} for the store you were handed.` + (S.hist.length ? ` So far you have banked ${usd(S.hist.reduce((s, h) => s + h.profit * 13, 0))}.` : '');
+  $('log').innerHTML = '<thead><tr><th>Quarter</th><th>Profit a week</th><th>Sales a week</th><th>Margin</th><th>Out of stock</th><th>Customers</th></tr></thead><tbody>' + pts.map((p, i) => `<tr><td>${i ? i : 'Start'}${i > q ? ' (forecast)' : ''}</td><td>${usd(p.profit)}</td><td>${usd(p.sales)}</td><td>${pct(p.margin)}</td><td>${pct(p.oos)}</td><td>${Math.round(p.cust * 100)}%</td></tr>`).join('') + '</tbody>';
+  const why = Object.entries(M.reasons(d, w)).filter(([, v]) => Math.abs(v) >= 50).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])), top = Math.max(1, ...why.map(x => Math.abs(x[1])));
+  $('bars').innerHTML = why.length ? why.map(([k, v]) => `<div class="row"><span>${NAMES[k]}</span><i><u style="${v > 0 ? 'left' : 'right'}:50%;width:${Math.abs(v) / top * 50}%;background:var(--${v > 0 ? 'up' : 'down'})"></u></i><b>${sgn(v)}</b></div>`).join('') + (why.length > 1 ? `<div class="row" style="border-top:3px solid var(--ink)"><strong>All together</strong><span></span><b>${sgn(long.profit - base.profit)}</b></div>` : '') : '<p>Nothing has changed yet. Move a slider and its effect will appear here.</p>';
+  $('bprofit').textContent = `${usd(o.profit)} a week`; $('bnote').textContent = `Quarter ${q + 1} forecast, ${pct(o.margin)} margin`;
+  $('run').disabled = q >= 40; $('undo').disabled = !S.undo.length; save();
+}
+
+// ---------- Events ----------
+let drag = null;
+for (const [, ls] of LEVERS) for (const l of ls) { const e = $(l.k);
+  e.addEventListener('input', () => { if (drag !== l.k) { mark(); drag = l.k; } S.d[l.k] = +e.value; S.example = false; render(); });
+  e.addEventListener('change', () => { drag = null; }); }
+for (const x of CHECKS) $(x.k).addEventListener('change', e => { mark(); (x.t === 'd' ? S.d : S.w)[x.k] = e.target.checked ? 1 : 0; S.example = false; render(); });
+$('presets').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; mark(); S.d = {...START, ...PRESETS[b.dataset.p][1]}; S.example = false; render(); });
+$('run').addEventListener('click', () => { mark(); const o = M.next(S.d, S.w, loyal()); S.hist.push({profit:o.profit, sales:o.sales, margin:o.margin, oos:o.oos, cust:o.cust, loyal:o.loyal}); S.example = false; render(); });
+$('undo').addEventListener('click', () => { const u = S.undo.pop(); if (u) Object.assign(S, JSON.parse(u)); render(); });
+$('reset').addEventListener('click', () => { mark(); S.d = {...START}; S.w = {...WORLD}; S.hist = []; S.example = false; render(); });
+const move = e => { const r = $('chart').getBoundingClientRect(), i = Math.round((e.clientX - r.left - geo.L) / (geo.W - geo.L - geo.R) * (pts.length - 1)); hov = Math.max(0, Math.min(pts.length - 1, i)); chart(); };
+$('chart').addEventListener('pointermove', move); $('chart').addEventListener('pointerdown', move); $('chart').addEventListener('pointerleave', () => { hov = null; chart(); });
+
+const hot = window.claude?.hot; hot?.snapshot?.(() => S);
+const begin = x => { let old = x && x.d ? x : null; if (!old) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {} if (good(old)) S = old; render(); const ro = new ResizeObserver(() => chart()); ro.observe($('chart')); };
+hot?.ready ? hot.ready(begin) : begin(hot?.data ?? {});
+}
+</script>
+</body></html>
