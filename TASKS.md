@@ -14,11 +14,11 @@ Sunday 2026-12-27.
 - [x] T-R05 Fold in the PR #1 review: input properties in snapshots, quantized page goldens, raw style parsing, font family name (D-011), innerHTML style guard, page edge cases, unit-test tasks, storage-error exception (D-010), exact CSP, manual deploy fallback
 
 ## G1 · Scaffold
-- [ ] T-S01 pnpm + Vite + strict TS + Vitest (jsdom) + Biome; scripts `dev build test lint typecheck check`
-- [ ] T-S02 prek hooks: Biome, tsc, Vitest
-- [ ] T-S03 GitHub Actions CI; required check on `main` once it has run green
-- [ ] T-S04 `project.toml` `[commands]` to pnpm, `deploy.host = "self"` with comment; Python ignores out, Node ignores in
-- [ ] T-S05 Pin Node (`.node-version`, `engines`) and pnpm; ES2022 target; `assetsInlineLimit: 0`; `cssMinify: false`
+- [x] T-S01 pnpm + Vite + strict TS + Vitest (jsdom) + Biome; scripts `dev build test lint typecheck check`
+- [x] T-S02 prek hooks: Biome, tsc, Vitest
+- [~] T-S03 GitHub Actions CI; required check on `main` once it has run green
+- [x] T-S04 `project.toml` `[commands]` to pnpm, `deploy.host = "self"` with comment; Python ignores out, Node ignores in
+- [x] T-S05 Pin Node (`.node-version`, `engines`) and pnpm; ES2022 target; `assetsInlineLimit: 0`; `cssMinify: false`
 
 ## G2 · Oracle
 - [ ] T-O01 Legacy SHA pin; model harness: extract `<script id="model">`, run in `node:vm` with the export shim

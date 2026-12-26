@@ -11,10 +11,10 @@ on_site = false
 verified = true
 
 [deploy]
-host = "none"
-services = []
+host = "self"                  # Cloudflare Worker, static assets only (D-008); "self" until _system's enum has a Cloudflare value
+services = ["grocery"]
 domain = ""
-origin_urls_closed = "n/a"
+origin_urls_closed = false  # set true once workers.dev is confirmed closed (T-L04)
 
 [auth]
 scheme = "none"
@@ -39,8 +39,12 @@ done = []
 
 [meta]
 description = "Grocery store simulator: run one supermarket by setting prices, store brands, fresh food, staffing, pay, self-checkout and online orders, then watch the shelves, the checkout line, where each $100 goes and profit over time, with cited sources"
+language = "typescript"
 
 [commands]
-setup = "uv sync"
-test = "uv run pytest -q"
-lint = "uv run ruff check ."
+setup = "pnpm install && prek install"
+test = "pnpm test"
+lint = "pnpm lint"
+typecheck = "pnpm typecheck"
+dev = "pnpm dev"
+deploy = "Workers Builds on merge to main (pnpm build, npx wrangler deploy); manual fallback: same two commands"
