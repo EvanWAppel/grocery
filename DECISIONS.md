@@ -2,7 +2,7 @@
 
 The durable *why*. One entry per decision with a **real trade-off** — what was chosen, what was rejected, and why. Append-only; newest at the bottom. The agent drafts the entry; the human confirms it.
 
-> Entries D-001 to D-009 come from the 2026-12-25 interview (drafts, awaiting Evan's confirmation).
+> Entries D-001 to D-009 come from the 2026-12-25 interview; D-010 and D-011 from the PR #1 review. Choices made by Evan in the interview 2026-12-25; entries await his confirmation of the wording.
 
 ## D-001 · 2026-12-25 · Rebuild in TypeScript with the traffic-jam stack
 **Chose:** a faithful rewrite to Vite + vanilla strict TypeScript, with pnpm, Vitest + jsdom, Biome, `tsc --noEmit` and prek.
@@ -48,3 +48,13 @@ The durable *why*. One entry per decision with a **real trade-off** — what was
 **Chose:** one branch and PR per group, a fresh-context review before each merge, and Evan merges each before the next group starts.
 **Rejected:** stacked PRs (traffic-jam needed careful in-order merging); worktree fan-out.
 **Why:** the oracle → model → UI chain is sequential and shares files. Cost: the schedule waits on each merge.
+
+## D-010 · 2026-12-25 · Storage errors stay non-fatal, but are logged
+**Chose:** keep legacy's behavior when `localStorage` throws (private mode, quota, blocked storage): the page still boots and saving is skipped. Each catch logs with `console.debug`.
+**Rejected:** letting the error propagate, as the house rule "do not hide or wrap errors" would have it.
+**Why:** an unavailable store is an expected browser condition, not a bug, and a blank page would be worse than an unsaved one. This is the only exception to the rule, and it covers only these two calls (legacy lines 352, 468).
+
+## D-011 · 2026-12-25 · Self-hosted font declared as family `Archivo`
+**Chose:** a hand-written `@font-face` named `Archivo` pointing at `@fontsource-variable/archivo`'s `wdth` file, with `font-stretch: 75% 100%` and `font-weight: 100 900`. A build test checks those descriptors.
+**Rejected:** importing the package's CSS, which registers `"Archivo Variable"` and makes the verbatim stylesheet (which asks for `Archivo`) fall back to Helvetica or Arial; editing the stylesheet's font stacks.
+**Why:** the stylesheet stays verbatim, and the `wdth` axis keeps `font-stretch:78%` on the headings working. jsdom can't see fonts, so only the build test and Evan's eye check guard this.

@@ -11,7 +11,7 @@ Sunday 2026-12-27.
 - [x] T-R02 Import the artifact as `legacy/index.html` (frozen oracle)
 - [x] T-R03 Switch `CLAUDE.md`/`AGENTS.md` toolchain rules from Python to TypeScript
 - [x] T-R04 Create public `EvanWAppel/grocery`, protect `main`, auto-delete merged branches
-- [ ] T-R05 Fold in the PR #1 review
+- [x] T-R05 Fold in the PR #1 review: input properties in snapshots, quantized page goldens, raw style parsing, font family name (D-011), innerHTML style guard, page edge cases, unit-test tasks, storage-error exception (D-010), exact CSP, manual deploy fallback
 
 ## G1 · Scaffold
 - [ ] T-S01 pnpm + Vite + strict TS + Vitest (jsdom) + Biome; scripts `dev build test lint typecheck check`
@@ -24,8 +24,8 @@ Sunday 2026-12-27.
 - [ ] T-O01 Legacy SHA pin; model harness: extract `<script id="model">`, run in `node:vm` with the export shim
 - [ ] T-O02 Model plans: start, 6 presets, each lever at min/max, each checkbox, both worlds, a 40-quarter run with mid-run changes; `reasons` on each
 - [ ] T-O03 Page harness + boot contract shared by legacy and TS (classic scripts in jsdom's realm, stubs in `beforeParse`)
-- [ ] T-O04 Page scenarios: first boot (example store), each preset, slider drag (one undo per drag), checkboxes, run ×N up to 40, undo, start over, chart pointer move/leave, reload with saved state, corrupted and partial saved state, narrow chart width
-- [ ] T-O05 Snapshot: `<header>`, `<main>`, `#bar`, style maps, `localStorage`; quantized golden files (9 sig. digits) + exact lockstep
+- [ ] T-O04 Page scenarios: first boot (example store), each preset, slider drag (one undo per drag), each lever at min/max, checkboxes, run ×N up to 40, undo, start over, chart pointer move/down/leave, resize via the stub, reload with saved state, corrupted and partial saved state, narrow chart width; edge cases: losing plan, self-checkout 0% and >92%, three vans, queue cap, crate/fill clamps, one vs. several decision bars, all three trend headings
+- [ ] T-O05 Snapshot: `<header>`, `<main>`, `#bar` markup; every input's `.value`/`.checked`; style maps from raw strings (empty value fails); `localStorage`; numbers quantized to 9 sig. digits in committed goldens, exact in lockstep
 - [ ] T-O06 Record goldens; harness asserts legacy matches its own goldens
 
 ## G3 · Model (test-first, against goldens)
@@ -38,10 +38,11 @@ Sunday 2026-12-27.
 - [ ] T-U02 `src/content.ts`, `src/format.ts`, `src/state.ts` (save/load/`good`/undo)
 - [ ] T-U03 Store drawing (`draw`), chart + tooltip
 - [ ] T-U04 Render, events, boot; CSSOM writes for computed styles (D-006)
-- [ ] T-U05 Page golden test green on every scenario; CSS parity test
+- [ ] T-U05 Unit tests: formatters, `good()`/save/load/undo cap, store drawing and chart renderers
+- [ ] T-U06 Page golden test green on every scenario; CSS parity test; `innerHTML` setter guard (no `style=`)
 
 ## G5 · Launch polish
-- [ ] T-P01 Self-host Archivo via `@fontsource-variable/archivo` (width + weight axes)
+- [ ] T-P01 Self-host Archivo from `@fontsource-variable/archivo`'s `wdth` file, declared as family `Archivo` (D-011); build test: `@font-face` has `font-stretch 75% 100%`
 - [ ] T-P02 Meta description, OG/Twitter meta, favicon; `og:image` from a hand-written SVG via `@resvg/resvg-js`
 - [ ] T-P03 `public/_headers` per PRD; test against the allowlist
 - [ ] T-P04 CSP guard test over `dist/`
@@ -49,7 +50,7 @@ Sunday 2026-12-27.
 
 ## G6 · Deploy
 - [ ] T-L01 `wrangler.jsonc`: assets `./dist`, no script, `workers_dev`/`preview_urls` off; wrangler pinned; `wrangler dev` curl check of headers on `/`, `/assets/*`, `og.png`, 404
-- [ ] T-L02 Evan connects Workers Builds and attaches `grocery.evanappel.me` (BLOCKED.md when ready)
+- [ ] T-L02 Evan connects Workers Builds and attaches `grocery.evanappel.me` (BLOCKED.md when ready); fallback: manual `pnpm build && npx wrangler deploy`
 - [ ] T-L03 Evan checks the live page on a phone and a desktop
 - [ ] T-L04 curl smoke test of the live domain; beacon injected; `*.workers.dev` closed
 - [ ] T-L05 `project.toml` (`[deploy]`, `origin_urls_closed`), README; refresh the domain atlas

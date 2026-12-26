@@ -63,18 +63,22 @@ Carried over from the artifact unchanged:
 | Log | Per-quarter table inside `<details>` |
 | Bar | Sticky footer: profit, quarter note, Undo, Start over, Run the quarter (disabled at 40) |
 | Persistence | Whole state saved to `localStorage` under `grocery-sim-1`, validated by `good()` on load; undo stack capped at 60 |
-| Layout | Breakpoints at 940 px and 640 px; light and dark via `light-dark()` and `data-theme` |
+| Layout | Breakpoints at 940 px and 640 px; light and dark via `light-dark()`, following the OS setting. Legacy's `data-theme` rules stay, but nothing sets the attribute (the claude.ai host did), and no toggle is added |
 
 Changes from the artifact, all chosen in the interview (D-004, D-006):
 
 - Drop the `window.claude.hot` hooks and the `claude:search` meta; boot straight from
   `localStorage`.
-- Self-host Archivo (variable width and weight) with `@fontsource` instead of Google Fonts.
+- Self-host Archivo (variable width and weight) with `@fontsource` instead of Google Fonts. The
+  package registers `"Archivo Variable"`; the port declares its own `@font-face` under the family
+  name `Archivo` from the package's `wdth` file, so the verbatim CSS and `font-stretch:78%` keep
+  working (D-011).
 - Add a meta description, Open Graph and Twitter meta, an `og:image` and a favicon.
 - Cloudflare Web Analytics by zone injection on the custom domain; no snippet in the page.
 - No parser-inserted `style=` attributes, so the CSP needs no `'unsafe-inline'`. Computed
-  values (the slider start mark `--s`, the bar widths, red loss figures) are written through the
-  CSSOM after the markup is built; fixed ones (the method note's margin, the "All together"
+  values (the slider start mark `--s`; each decision bar's `left`/`right`, `width` and
+  `background`; red loss figures in the tags and receipt) are written through the CSSOM after
+  the markup is built; fixed ones (the method note's margin, the "All together"
   rule, the SVG lane number's fill) become classes.
 
 ## Technical approach
@@ -102,22 +106,46 @@ Changes from the artifact, all chosen in the interview (D-004, D-006):
   `beforeParse`: `clientWidth` on `#chart`, `getBoundingClientRect`, `offsetWidth` on `#tip`,
   `ResizeObserver`, a real URL for `localStorage`. The TS page is bundled to an inlined IIFE so
   both run as classic scripts in jsdom's realm (federal-budget's boot contract). Each scenario
-  is a script of actions (slider input/change, checkbox, preset, run, undo, reset, pointer on
-  the chart, reload with saved state, corrupted saved state). After each step it snapshots
-  `<header>`, `<main>` and `#bar`, with `style` attributes recorded as property maps so CSSOM
-  writes match legacy's inline styles, plus the saved `localStorage` value.
+  is a script of actions (slider input/change, checkbox, preset, run, undo, reset, pointer
+  move/down/leave on the chart, a resize fired through the stub, reload with saved state,
+  corrupted saved state). After each step it snapshots:
+  - the markup of `<header>`, `<main>` and `#bar`;
+  - every `<input>`'s `.value` and `.checked` *properties*, since legacy sets them as properties
+    (lines 432–433) and markup never shows them;
+  - `style` as property maps. Legacy's raw `style` strings are parsed with a small `;`/`:`
+    splitter, the TS side read with `getAttribute('style')`, and an empty value fails the test,
+    because jsdom's CSS parser can silently drop `var()`/`calc()` values on both sides;
+  - the saved `localStorage` value.
+
+  The lockstep run compares legacy and TS live, exactly. Committed page goldens round every
+  number in the snapshot (chart coordinates, bar widths, saved profits and loyalty) to 9
+  significant digits before hashing, as the model goldens do (D-003).
+- **Scenario coverage.** Each lever at its min and max on the page as well as in the model, a
+  losing plan (red tags, "You lose"), self-checkout at 0% and above 92% (no lanes), enough
+  online orders for three vans, a queue past the cap of 9, fresh share and buffer at their
+  extremes (crate and fill clamps), one and several decision bars ("All together" appears only
+  with two or more), and all three trend headings.
 - **Hosting:** a Cloudflare Worker serving `dist/` as static assets, no Worker script,
-  connected through Workers Builds; `main` deploys to production. `workers_dev` and
+  connected through Workers Builds; `main` deploys to production. If Workers Builds fails as
+  it did for superfund, Evan runs `pnpm build && npx wrangler deploy` by hand. `workers_dev` and
   `preview_urls` off; Evan attaches `grocery.evanappel.me` in the dashboard (D-008). No API
-  token in the repo. `public/_headers`: CSP `default-src 'none'`, self plus the analytics
-  beacon script, `connect-src 'self'`; HSTS, nosniff, referrer policy, COOP,
-  `frame-ancestors 'none'`; immutable `/assets/*`.
+  token in the repo. `public/_headers`, as traffic-jam and federal-budget:
+  `default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self';
+  font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none';
+  frame-ancestors 'none'`, plus HSTS, nosniff, referrer policy, COOP; immutable `/assets/*`.
+  Never `no-transform`, which stops the zone from injecting the analytics beacon.
 - **CSP guard.** A test over `dist/` fails on inline `<script>`/`<style>`, `style=` or `on*=`
-  attributes, and `data:` URLs. Vite `assetsInlineLimit: 0`.
+  attributes, and `data:` URLs. Vite `assetsInlineLimit: 0`. All of legacy's `style=` comes
+  from `innerHTML` templates at run time, which a scan of `dist/` can't see and jsdom doesn't
+  block, so the TS page harness also wraps the `innerHTML` setter and fails on any string
+  containing `style=`.
 - **CSS:** shipped unminified (`build.cssMinify: false`), as traffic-jam and consumer-credit
   found the minifier reorders shorthands.
-- **Node:** pinned in `.node-version` and `engines`; `tsconfig` targets ES2022 so `**` is never
-  downleveled.
+- **Node:** pinned in `.node-version` and `engines`. Vite's `build.target` (not `tsconfig`,
+  which Vite ignores for output) is pinned to `es2022` so `**` is never rewritten.
+- **Storage errors.** Legacy swallows `localStorage` failures with empty `catch {}` (lines 352,
+  468). The port keeps that behavior but logs with `console.debug`, as the house rule's one
+  exception (D-010).
 - **CI:** GitHub Actions runs lint, typecheck, test and build; a required check on `main`.
 
 ## Data
