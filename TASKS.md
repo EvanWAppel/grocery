@@ -21,13 +21,13 @@ Sunday 2026-12-27.
 - [x] T-S05 Pin Node (`.node-version`, `engines`) and pnpm; ES2022 target; `assetsInlineLimit: 0`; `cssMinify: false`
 
 ## G2 · Oracle
-- [ ] T-O01 Legacy SHA pin; model harness: extract `<script id="model">`, run in `node:vm` with the export shim
-- [ ] T-O02 Model plans: start, 6 presets, each lever at min/max, each checkbox, both worlds, a 40-quarter run with mid-run changes; `reasons` on each
-- [ ] T-O03 Page harness + boot contract shared by legacy and TS (classic scripts in jsdom's realm, stubs in `beforeParse`)
-- [ ] T-O04 Page scenarios: first boot (example store), each preset, slider drag (one undo per drag), each lever at min/max, checkboxes, run ×N up to 40, undo, start over, chart pointer move/down/leave, resize via the stub, reload with saved state, corrupted and partial saved state, narrow chart width; edge cases: losing plan, self-checkout 0% and >92%, three vans, queue cap, crate/fill clamps, one vs. several decision bars, all three trend headings
-- [ ] T-O05 Snapshot: `<header>`, `<main>`, `#bar` markup; every input's `.value`/`.checked`; style maps from raw strings (empty value fails); `localStorage`; numbers quantized to 9 sig. digits in committed goldens, exact in lockstep
-- [ ] T-O06 Record goldens; harness asserts legacy matches its own goldens
-- [ ] T-O07 Test that `**` stays native through Vitest's transform too (not just `vite build`), so the lockstep compares the same operations (PR #2 review)
+- [x] T-O01 Legacy SHA pin; model harness: extract `<script id="model">`, run in `node:vm` with the export shim
+- [x] T-O02 Model plans: start, 6 presets, each lever at min/max, each checkbox, both worlds, a 40-quarter run with mid-run changes; `reasons` on each
+- [x] T-O03 Page harness + boot contract shared by legacy and TS (classic scripts in jsdom's realm, stubs in `beforeParse`)
+- [x] T-O04 Page scenarios: first boot (example store), each preset, slider drag (one undo per drag), each lever at min/max, checkboxes, run ×N up to 40, undo, start over, chart pointer move/down/leave, resize via the stub, reload with saved state, corrupted and partial saved state, narrow chart width; edge cases: losing plan, self-checkout 0% and >92%, three vans, queue cap, crate/fill clamps, one vs. several decision bars, all three trend headings
+- [x] T-O05 Snapshot: `<header>`, `<main>`, `#bar` markup; every input's `.value`/`.checked`; style maps from raw strings (empty value fails); `localStorage`; numbers quantized to 9 sig. digits in committed goldens, exact in lockstep
+- [x] T-O06 Record goldens; harness asserts legacy matches its own goldens
+- [x] T-O07 Test that `**` stays native through Vitest's transform too (not just `vite build`), so the lockstep compares the same operations (PR #2 review)
 
 ## G3 · Model (test-first, against goldens)
 - [ ] T-M01 `src/model/`: `START`, `WORLD`, normal pdf/cdf, `week`, `pull`, `next`, `project`, `settled`, `reasons`; operation order preserved; `legacyCompat` option (D-005)
