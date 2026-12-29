@@ -6,8 +6,29 @@ export interface PageScenario {
   id: string;
   chartWidth?: number;
   storage?: Record<string, string>;
+  /** Legacy throws in this scenario; the errors are recorded instead of failing the run. */
+  allowErrors?: boolean;
   steps: Action[];
 }
+
+/** A drag: one record per `input` value, then one for the closing `change` (PR #3 review). */
+const slide = (id: string, ...values: number[]): Action[] => [
+  ...values.map((value) => ({ input: id, value })),
+  { change: id },
+];
+const saved = (state: object) => ({ [STORAGE_KEY]: JSON.stringify(state) });
+const D0 = {
+  price: 0,
+  brand: 21,
+  fresh: 35,
+  buffer: 10,
+  hours: 3950,
+  wage: 23,
+  self: 33,
+  online: 1,
+  doors: 0,
+};
+const W0 = { rival: 0, inflation: 0 };
 
 const run = (n: number): Action[] => Array.from({ length: n }, () => ({ click: "run" }) as const);
 const KEYS = Object.keys(RANGES) as (keyof typeof RANGES)[];
@@ -21,8 +42,8 @@ export const pageScenarios: PageScenario[] = [
   {
     id: "drag-and-undo",
     steps: [
-      { slide: "price", values: [9, 8, 6, 4] },
-      { slide: "hours", values: [3900, 3850, 3600] },
+      ...slide("price", 9, 8, 6, 4),
+      ...slide("hours", 3900, 3850, 3600),
       { click: "undo" },
       { click: "undo" },
       { click: "undo" },
@@ -30,11 +51,7 @@ export const pageScenarios: PageScenario[] = [
   },
   ...KEYS.map((k) => ({
     id: `lever-${k}`,
-    steps: [
-      { slide: k, values: [RANGES[k][0]] },
-      { slide: k, values: [RANGES[k][1]] },
-      { click: "reset" },
-    ] satisfies Action[],
+    steps: [...slide(k, RANGES[k][0]), ...slide(k, RANGES[k][1]), { click: "reset" }] as Action[],
   })),
   {
     id: "checks",
@@ -51,19 +68,34 @@ export const pageScenarios: PageScenario[] = [
     id: "edges",
     steps: [
       { click: "reset" },
-      { slide: "price", values: [-10] },
-      { slide: "hours", values: [4800] },
-      { slide: "wage", values: [30] },
+      ...slide("price", -10),
+      ...slide("hours", 4800),
+      ...slide("wage", 30),
       { check: "inflation", on: true },
       { click: "reset" },
-      { slide: "self", values: [0] },
-      { slide: "self", values: [92] },
-      { slide: "self", values: [95] },
-      { slide: "online", values: [20] },
-      { slide: "hours", values: [2800] },
-      { slide: "fresh", values: [55] },
-      { slide: "buffer", values: [30] },
-      { slide: "buffer", values: [-10] },
+      ...slide("self", 0),
+      ...slide("self", 92),
+      ...slide("self", 95),
+      ...slide("online", 20),
+      ...slide("hours", 2800),
+      ...slide("fresh", 55),
+      ...slide("buffer", 30),
+      ...slide("buffer", -10),
+      // Combined, the levers reach the wait and shelf-gap caps (model plan caps-short).
+      { click: "reset" },
+      ...slide("hours", 2800),
+      ...slide("wage", 17),
+      ...slide("fresh", 55),
+      ...slide("online", 20),
+      ...slide("self", 0),
+    ],
+  },
+  {
+    // More than 60 marks, so the undo stack drops its oldest entries (legacy line 354).
+    id: "deep-undo",
+    steps: [
+      ...Array.from({ length: 62 }, (_, i) => ({ check: "doors", on: i % 2 === 0 }) as const),
+      ...Array.from({ length: 61 }, () => ({ click: "undo" }) as const),
     ],
   },
   { id: "run-to-40", steps: [...run(41), { click: "undo" }, { click: "run" }] },
@@ -95,13 +127,22 @@ export const pageScenarios: PageScenario[] = [
       { pointer: "move", x: 200 },
       { resize: 900 },
       { pointer: "leave" },
+      // Hover the last forecast quarter, then shrink the chart under it and grow it back: the
+      // hover must clear rather than return (legacy line 443).
+      { resize: 640 },
+      { pointer: "move", x: 620 },
+      { click: "reset" },
+      { click: "undo" },
+      { pointer: "move", x: 400 },
+      ...slide("price", 4, 2),
+      { pointer: "leave" },
     ],
   },
   {
     id: "reload",
     steps: [
       ...run(3),
-      { slide: "brand", values: [30] },
+      ...slide("brand", 30),
       { check: "doors", on: true },
       { reload: true },
       { click: "undo" },
@@ -133,6 +174,25 @@ export const pageScenarios: PageScenario[] = [
       }),
     },
     steps: [],
+  },
+  {
+    // good() accepts an empty world, off-range and off-step decisions, and thin history.
+    id: "storage-odd",
+    storage: saved({
+      d: { ...D0, wage: 60, hours: 8000, price: 3.7 },
+      w: {},
+      hist: [{ profit: 1000, loyal: 1 }],
+      undo: [],
+      example: false,
+    }),
+    steps: [{ click: "run" }, { check: "rival", on: true }, { click: "undo" }],
+  },
+  {
+    // Junk in the saved undo stack: legacy throws inside the Undo click handler.
+    id: "storage-junk-undo",
+    allowErrors: true,
+    storage: saved({ d: D0, w: W0, hist: [], undo: ["not json", "{}"], example: false }),
+    steps: [{ click: "undo" }, { click: "undo" }, { click: "run" }],
   },
   {
     id: "storage-valid",

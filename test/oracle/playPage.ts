@@ -13,9 +13,10 @@ export function playPage(html: string, sc: PageScenario): PageTrace {
   let page = new Page({ html, chartWidth: sc.chartWidth, storage: sc.storage });
   const records: PageRecord[] = [];
   const take = (l: string) => {
-    if (page.errors.length)
-      throw new Error(`page error in ${sc.id} at ${l}:\n${page.errors.join("\n")}`);
-    records.push(page.record(l));
+    const rec = page.record(l);
+    if (rec.errors.length && !sc.allowErrors)
+      throw new Error(`page error in ${sc.id} at ${l}:\n${rec.errors.join("\n")}`);
+    records.push(rec);
   };
   try {
     take("boot");

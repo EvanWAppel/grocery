@@ -27,6 +27,7 @@ Sunday 2026-12-27.
 - [x] T-O04 Page scenarios: first boot (example store), each preset, slider drag (one undo per drag), each lever at min/max, checkboxes, run ×N up to 40, undo, start over, chart pointer move/down/leave, resize via the stub, reload with saved state, corrupted and partial saved state, narrow chart width; edge cases: losing plan, self-checkout 0% and >92%, three vans, queue cap, crate/fill clamps, one vs. several decision bars, all three trend headings
 - [x] T-O05 Snapshot: `<header>`, `<main>`, `#bar` markup; every input's `.value`/`.checked`; style maps from raw strings (empty value fails); `localStorage`; numbers quantized to 9 sig. digits in committed goldens, exact in lockstep
 - [x] T-O06 Record goldens; harness asserts legacy matches its own goldens
+- [x] T-O08 Fold in the PR #3 review: combined and off-range cap plans, a record per `input`, chart offset, undo past 60, hover across a redraw, odd and junk saved state, integers exact in goldens, the page frame and errors in each record; 10 legacy mutants re-run, all caught but two (the staff-ability cap can't bind; no single step lands near the $50 bar threshold)
 - [x] T-O07 Test that `**` stays native through Vitest's transform too (not just `vite build`), so the lockstep compares the same operations (PR #2 review)
 
 ## G3 · Model (test-first, against goldens)
