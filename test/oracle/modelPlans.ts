@@ -53,6 +53,25 @@ export const modelPlans: ModelPlan[] = [
   { id: "inflation", w: { inflation: 1 } },
   { id: "both-shocks", w: { rival: 1, inflation: 1 } },
   { id: "loser", d: { price: -10, hours: 4800, wage: 30, online: 20 }, w: { inflation: 1 } },
+  // Combined levers reach the cap() bounds no single lever does (PR #3 review): wait hits 30 and
+  // the shelf gap hits .6.
+  { id: "caps-short", d: { hours: 2800, wage: 17, fresh: 55, online: 20, self: 0 } },
+  {
+    id: "caps-short-rival",
+    d: { hours: 2800, wage: 17, fresh: 55, online: 20, self: 0 },
+    w: { rival: 1 },
+  },
+  // Off-range values a saved state can carry, since good() accepts any finite number: they push
+  // turnover to both ends of its cap. The staff-ability cap [.4, 1.2] can't bind: with turnover
+  // held to [.04, 1.6], 1 - .5 * (turnover - .44) only spans [.42, 1.2], so removing that cap
+  // changes no reachable output (checked by mutation, PR #3 review).
+  { id: "off-wage-low", d: { wage: 10 } },
+  { id: "off-wage-high", d: { wage: 60 } },
+  { id: "off-hours-high", d: { hours: 8000 } },
+  { id: "off-hours-low", d: { hours: 1000, wage: 12 } },
+  // The nearest single-lever plan to the page's $50 bar threshold: one reason at about -$39.
+  // No single slider step lands between $40 and $60, so this guards a threshold of 39 or less.
+  { id: "near-threshold", d: { fresh: 34 } },
   {
     id: "run-40",
     run: [

@@ -1,7 +1,7 @@
 /**
  * Two encodings of a record. `exact` keeps every bit (JSON numbers round-trip exactly; -0, NaN
  * and ±Infinity are tagged) and is what lockstep runs compare. `quantize` rounds every number,
- * including numbers inside strings such as SVG coordinates, to 9 significant digits for the
+ * including decimals inside strings such as SVG coordinates, to 9 significant digits for the
  * committed goldens, because V8's `**` and `Math.exp` drift by an ulp across platforms (D-003).
  */
 const tag = (v: number): number | string => {
@@ -19,7 +19,13 @@ export const round9 = (v: number): number => Number(v.toPrecision(9));
 export function quantizeText(s: string): string {
   return s.replace(NUM, (m) => {
     const v = Number(m);
-    if (!Number.isFinite(v) || m.replace(/^-|\.|e.*$/gi, "").replace(/^0+/, "").length <= 9)
+    // Only numbers with a decimal point: computed floats print one, and integers such as the
+    // SEC link's accession number must stay exact (PR #3 review).
+    if (
+      !m.includes(".") ||
+      !Number.isFinite(v) ||
+      m.replace(/^-|\.|e.*$/gi, "").replace(/^0+/, "").length <= 9
+    )
       return m;
     return String(round9(v));
   });

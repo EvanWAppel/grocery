@@ -112,10 +112,15 @@ Changes from the artifact, all chosen in the interview (D-004, D-006):
   - the markup of `<header>`, `<main>` and `#bar`;
   - every `<input>`'s `.value` and `.checked` *properties*, since legacy sets them as properties
     (lines 432–433) and markup never shows them;
-  - `style` as property maps. Legacy's raw `style` strings are parsed with a small `;`/`:`
-    splitter, the TS side read with `getAttribute('style')`, and an empty value fails the test,
-    because jsdom's CSS parser can silently drop `var()`/`calc()` values on both sides;
-  - the saved `localStorage` value.
+  - `style` normalized on both sides alike (D-012): each raw `style` attribute is split into
+    declarations, each declaration goes through jsdom's CSS parser on a scratch element, and a
+    declaration the parser drops fails the test. Three fixed legacy styles are rewritten into the
+    port's classes or attribute first;
+  - the saved `localStorage` value, the page frame (title, `<html>` attributes, `<body>`
+    children) and any uncaught errors.
+
+  Sliders record after every `input` event and again after `change`, so a port that updates
+  only when a drag ends fails. The chart's bounding box sits at a non-zero left edge.
 
   The lockstep run compares legacy and TS live, exactly. Committed page goldens round every
   number in the snapshot (chart coordinates, bar widths, saved profits and loyalty) to 9
@@ -124,7 +129,10 @@ Changes from the artifact, all chosen in the interview (D-004, D-006):
   losing plan (red tags, "You lose"), self-checkout at 0% and above 92% (no lanes), enough
   online orders for three vans, a queue past the cap of 9, fresh share and buffer at their
   extremes (crate and fill clamps), one and several decision bars ("All together" appears only
-  with two or more), and all three trend headings.
+  with two or more), all three trend headings, an undo stack past its cap of 60, hover across a
+  redraw that shortens the chart, and odd saved state that `good()` accepts (an empty world,
+  off-range and off-step decisions, thin history) or that makes legacy throw (junk undo
+  entries). Combined and off-range model plans reach the wait, shelf-gap and turnover caps.
 - **Hosting:** a Cloudflare Worker serving `dist/` as static assets, no Worker script,
   connected through Workers Builds; `main` deploys to production. If Workers Builds fails as
   it did for superfund, Evan runs `pnpm build && npx wrangler deploy` by hand. `workers_dev` and

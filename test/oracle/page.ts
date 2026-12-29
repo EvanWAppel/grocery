@@ -13,8 +13,10 @@ export interface PageOptions {
 }
 
 export type Action =
-  /** One `input` event per value, then one `change`: a drag, which legacy counts as one undo. */
-  | { slide: string; values: number[] }
+  /** One `input` event, as a drag fires many; legacy counts a drag as one undo. */
+  | { input: string; value: number }
+  /** The `change` event that ends a drag. */
+  | { change: string }
   | { check: string; on: boolean }
   | { preset: number }
   | { click: "run" | "undo" | "reset" }
@@ -26,6 +28,8 @@ export type Action =
   | { reload: true };
 
 export const STORAGE_KEY = "grocery-sim-1";
+/** Where the chart's left edge sits in the viewport. */
+const CHART_LEFT = 37;
 
 /**
  * Fixed inline styles that the port replaces under the strict CSP (D-006, D-012). The
@@ -59,6 +63,10 @@ export interface PageRecord {
   /** Every input's live properties, which markup never shows (legacy lines 432–433). */
   inputs: Record<string, { value: string; checked: boolean }>;
   storage: string | null;
+  /** `<body>`'s element children other than scripts, `<html>`'s attributes and the title. */
+  frame: string;
+  /** Uncaught errors since the last record, first line only. */
+  errors: string[];
 }
 
 export class Page {
@@ -96,17 +104,19 @@ export class Page {
         return this.id === "chart" ? page.chartWidth : 0;
       },
     });
-    // The chart's left edge sits at clientX 0, so pointer x is chart x.
+    // The chart's left edge sits at clientX CHART_LEFT, so a port that forgets to subtract it
+    // lands on the wrong quarter (PR #3 review).
     w.Element.prototype.getBoundingClientRect = function (this: Element) {
       const width = this.id === "chart" ? page.chartWidth : 0;
+      const left = this.id === "chart" ? CHART_LEFT : 0;
       return {
-        left: 0,
+        left,
         top: 0,
-        right: width,
+        right: left + width,
         bottom: 320,
         width,
         height: 320,
-        x: 0,
+        x: left,
         y: 0,
       } as DOMRect;
     };
@@ -136,13 +146,14 @@ export class Page {
     const w = this.window;
     const fire = (el: EventTarget, type: string) =>
       el.dispatchEvent(new w.Event(type, { bubbles: true }));
-    if ("slide" in a) {
-      const e = this.el<HTMLInputElement>(a.slide);
-      for (const v of a.values) {
-        e.value = String(v);
-        fire(e, "input");
-      }
-      fire(e, "change");
+    if ("input" in a) {
+      // jsdom doesn't round a range input's value to its step as a browser does, so scenarios
+      // only use on-step values.
+      const e = this.el<HTMLInputElement>(a.input);
+      e.value = String(a.value);
+      fire(e, "input");
+    } else if ("change" in a) {
+      fire(this.el(a.change), "change");
     } else if ("check" in a) {
       const e = this.el<HTMLInputElement>(a.check);
       e.checked = a.on;
@@ -156,7 +167,8 @@ export class Page {
     } else if ("pointer" in a) {
       const type = `pointer${a.pointer}`;
       // jsdom has no PointerEvent; a MouseEvent carries clientX the same way.
-      this.el("chart").dispatchEvent(new w.MouseEvent(type, { clientX: a.x ?? 0, bubbles: true }));
+      const clientX = CHART_LEFT + (a.x ?? 0);
+      this.el("chart").dispatchEvent(new w.MouseEvent(type, { clientX, bubbles: true }));
     } else if ("resize" in a) {
       this.chartWidth = a.resize;
       for (const cb of this.resizers) cb([], {} as ResizeObserver);
@@ -178,11 +190,17 @@ export class Page {
     const inputs: PageRecord["inputs"] = {};
     for (const e of d.querySelectorAll("input"))
       inputs[e.id] = { value: e.value, checked: e.checked };
+    const body = [...d.body.children]
+      .filter((e) => e.tagName !== "SCRIPT")
+      .map((e) => `${e.tagName.toLowerCase()}#${e.id}`);
+    const html = [...d.documentElement.attributes].map((a) => `${a.name}=${a.value}`);
     return {
       label,
       markup: parts.join("\n"),
       inputs,
       storage: this.window.localStorage.getItem(STORAGE_KEY),
+      frame: [d.title, html.join(" "), body.join(" ")].join(" | "),
+      errors: this.errors.splice(0).map((e) => e.split("\n")[0] ?? ""),
     };
   }
 
