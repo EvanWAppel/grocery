@@ -31,9 +31,9 @@ Sunday 2026-12-27.
 - [x] T-O07 Test that `**` stays native through Vitest's transform too (not just `vite build`), so the lockstep compares the same operations (PR #2 review)
 
 ## G3 · Model (test-first, against goldens)
-- [ ] T-M01 `src/model/`: `START`, `WORLD`, normal pdf/cdf, `week`, `pull`, `next`, `project`, `settled`, `reasons`; operation order preserved; `legacyCompat` option (D-005)
-- [ ] T-M02 Model lockstep test green on every plan
-- [ ] T-M03 Unit tests: start store matches its stated calibration (27.9% gross, 2.1%-ish margin), `cdf` symmetry, `reasons` sums to the settled change
+- [x] T-M01 `src/model/`: `START`, `WORLD`, normal pdf/cdf, `week`, `pull`, `next`, `project`, `settled`, `reasons`; operation order preserved; `legacyCompat` option (D-005)
+- [x] T-M02 Model lockstep test green on every plan
+- [x] T-M03 Unit tests: start store matches its calibration (27.9% gross, 2.047391895% profit margin), `cdf` symmetry, `reasons` sums to the settled change
 
 ## G4 · UI (test-first, against goldens)
 - [ ] T-U01 `src/styles.css` verbatim plus replacement classes; `index.html` shell
